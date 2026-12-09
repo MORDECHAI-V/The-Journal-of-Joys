@@ -11,14 +11,14 @@
     <style>
         :root {
             --paper-bg: #F6F2EA;
-            --card-surface: #FFFDF9;
-            --ink-primary: #1E1B18;
-            --ink-secondary: #5C534A;
-            --bronze-accent: #9A7B4F;
-            --bronze-light: #C6A972;
+            --card-surface: #071326;
+            --ink-primary: #F8FAFC;
+            --ink-secondary: #CBD5E1;
+            --bronze-accent: #D4AF37;
+            --bronze-light: #F3E5AB;
             --wine-deep: #6B1426;
             --wine-hover: #881B32;
-            --hairline: rgba(154, 123, 79, 0.28);
+            --hairline: rgba(212, 175, 55, 0.35);
         }
 
         * {
@@ -62,25 +62,38 @@
             z-index: 100;
         }
 
-        /* כרטיס רחב ונמוך במיוחד */
+        /* כרטיס רחב ונמוך במיוחד בצבע כחול עמוק ויוקרתי */
         .engagement-card {
             position: relative;
             z-index: 10;
             width: 95vw;
             max-width: 1340px;
-            padding: 20px 52px;
-            background: var(--card-surface);
-            border: 1px solid var(--hairline);
+            padding: 24px 52px 20px;
+            background: radial-gradient(circle at 50% 45%, #0D2346 0%, #061226 65%, #030914 100%);
+            border: 1px solid rgba(212, 175, 55, 0.45);
             box-shadow: 
-                0 20px 50px rgba(30, 27, 24, 0.07),
-                0 4px 14px rgba(30, 27, 24, 0.03);
+                0 25px 60px rgba(3, 9, 20, 0.55),
+                0 6px 20px rgba(3, 9, 20, 0.35),
+                inset 0 0 50px rgba(0, 0, 0, 0.65);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
+            overflow: hidden;
             animation: cardFadeIn 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
             transition: transform 0.25s ease-out;
+        }
+
+        /* קנבס עשן יוקרתי ברקע החלונית */
+        #card-smoke-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
         }
 
         /* קווי עיטור דקים עליון ותחתון קרובים לשפה */
@@ -92,16 +105,240 @@
             right: 36px;
             height: 1px;
             background: linear-gradient(90deg, transparent, var(--bronze-accent), transparent);
-            opacity: 0.4;
+            opacity: 0.55;
+            z-index: 2;
         }
         .engagement-card::before { top: 9px; }
         .engagement-card::after { bottom: 9px; }
 
-        /* שורת כותרת קומפקטית */
-        .header-section {
-            opacity: 0;
-            animation: fadeInUp 0.8s ease forwards 0.2s;
+        /* אזור השמות המרכזי - פרוס לרוחב */
+        .couple-container {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             width: 100%;
+            margin: 6px 0 14px;
+            gap: 16px;
+        }
+
+        /* מסגרת זהב עדינה ויוקרתית סביב כל שם */
+        .person-box {
+            flex: 1;
+            padding: 12px 26px;
+            opacity: 0;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+            border: 1px solid rgba(212, 175, 55, 0.65);
+            border-radius: 6px;
+            background: linear-gradient(145deg, rgba(212, 175, 55, 0.08) 0%, rgba(7, 19, 38, 0.55) 50%, rgba(212, 175, 55, 0.05) 100%);
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.35),
+                inset 0 0 0 3px rgba(7, 19, 38, 0.85),
+                inset 0 0 0 4px rgba(212, 175, 55, 0.28),
+                inset 0 0 18px rgba(212, 175, 55, 0.08);
+            position: relative;
+        }
+
+        .person-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 10px 26px rgba(0, 0, 0, 0.45),
+                0 0 18px rgba(212, 175, 55, 0.2),
+                inset 0 0 0 3px rgba(7, 19, 38, 0.85),
+                inset 0 0 0 4px rgba(212, 175, 55, 0.45),
+                inset 0 0 22px rgba(212, 175, 55, 0.14);
+        }
+
+        .groom-box {
+            animation: slideInRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.25s;
+        }
+
+        .bride-box {
+            animation: slideInLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.25s;
+        }
+
+        .person-role {
+            font-family: 'Assistant', sans-serif;
+            font-size: 0.85rem;
+            color: var(--bronze-light);
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin-bottom: 2px;
+        }
+
+        .person-name {
+            font-size: 2.85rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            text-shadow: 0 2px 12px rgba(212, 175, 55, 0.25);
+            margin-bottom: 2px;
+            line-height: 1.05;
+        }
+
+        .family-details {
+            font-family: 'Assistant', sans-serif;
+            font-size: 0.92rem;
+            color: var(--ink-secondary);
+            font-weight: 400;
+        }
+
+        /* סמל מרכזי אופקי וקומפקטי */
+        .center-emblem {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 0 10px;
+            opacity: 0;
+            animation: zoomIn 0.9s ease forwards 0.45s;
+        }
+
+        .center-emblem::before,
+        .center-emblem::after {
+            content: '';
+            width: 38px;
+            height: 1px;
+            background: var(--hairline);
+        }
+
+        .rings-wrapper {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.16) 0%, rgba(7, 19, 38, 0.4) 70%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .rings-3d-spinner {
+            width: 60px;
+            height: 60px;
+            animation: gentleSpin3D 8s ease-in-out infinite;
+        }
+
+        .diamond-sparkle {
+            transform-origin: 70px 18px;
+            animation: sparkleTwinkle 2.5s infinite ease-in-out;
+        }
+
+        /* אזור ברכה וכפתורים */
+        .footer-section {
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 0.65s;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 12px 0;
+            border-top: 1px solid var(--hairline);
+            border-bottom: 1px solid var(--hairline);
+            gap: 20px;
+        }
+
+        .blessing-text {
+            font-size: 1.15rem;
+            color: var(--ink-secondary);
+            font-weight: 400;
+            text-align: right;
+            line-height: 1.3;
+        }
+
+        .buttons-row {
+            display: flex;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        /* כפתורים תלת מימדיים עם פינות מעוגלות וזוהר בצבע תכלת בהיר */
+        .action-btn {
+            position: relative;
+            background: linear-gradient(180deg, #1A3A6E 0%, #0D2244 100%);
+            color: #F0F9FF;
+            border: 1px solid rgba(125, 211, 252, 0.65);
+            padding: 8px 20px;
+            font-family: 'Assistant', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 
+                0 4px 0 #050E1E,
+                0 0 14px rgba(125, 211, 252, 0.55),
+                0 0 26px rgba(56, 189, 248, 0.25),
+                inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: linear-gradient(180deg, #234C8E 0%, #112B54 100%);
+            color: #FFFFFF;
+            border-color: #BAE6FD;
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 0 #050E1E,
+                0 0 18px rgba(125, 211, 252, 0.85),
+                0 0 34px rgba(56, 189, 248, 0.45),
+                inset 0 1px 2px rgba(255, 255, 255, 0.5);
+        }
+
+        .action-btn:active {
+            transform: translateY(3px);
+            box-shadow: 
+                0 1px 0 #050E1E,
+                0 0 12px rgba(125, 211, 252, 0.7),
+                inset 0 1px 1px rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-wine {
+            background: linear-gradient(180deg, #8E1B33 0%, #5B0E1E 100%);
+            color: #FFFDF9;
+            border-color: rgba(125, 211, 252, 0.65);
+            box-shadow: 
+                0 4px 0 #2E050E,
+                0 0 14px rgba(125, 211, 252, 0.55),
+                0 0 26px rgba(56, 189, 248, 0.25),
+                inset 0 1px 1px rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-wine:hover {
+            background: linear-gradient(180deg, #A8223E 0%, #6E1326 100%);
+            border-color: #BAE6FD;
+            color: #FFFFFF;
+            box-shadow: 
+                0 6px 0 #2E050E,
+                0 0 18px rgba(125, 211, 252, 0.85),
+                0 0 34px rgba(56, 189, 248, 0.45),
+                inset 0 1px 2px rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-wine:active {
+            transform: translateY(3px);
+            box-shadow: 
+                0 1px 0 #2E050E,
+                0 0 12px rgba(125, 211, 252, 0.7),
+                inset 0 1px 1px rgba(255, 255, 255, 0.25);
+        }
+
+        /* שורת כותרת המאורסים - ממוקמת בתחתית החלונית */
+        .header-section {
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 0.85s;
+            width: 100%;
+            margin-top: 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -112,7 +349,7 @@
             font-size: 0.82rem;
             font-weight: 600;
             letter-spacing: 5px;
-            color: var(--bronze-accent);
+            color: var(--bronze-light);
             margin-bottom: 2px;
         }
 
@@ -132,174 +369,12 @@
         }
 
         .main-title {
-            font-size: 2.75rem;
+            font-size: 2.65rem;
             font-weight: 900;
-            color: var(--ink-primary);
+            color: #FFFFFF;
+            text-shadow: 0 2px 14px rgba(212, 175, 55, 0.35);
             letter-spacing: 7px;
             line-height: 1;
-        }
-
-        /* אזור השמות המרכזי - פרוס לרוחב */
-        .couple-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-            margin: 12px 0;
-            position: relative;
-        }
-
-        .person-box {
-            flex: 1;
-            padding: 4px 20px;
-            opacity: 0;
-            transition: transform 0.35s ease;
-        }
-
-        .person-box:hover {
-            transform: translateY(-2px);
-        }
-
-        .groom-box {
-            animation: slideInRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.45s;
-        }
-
-        .bride-box {
-            animation: slideInLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.45s;
-        }
-
-        .person-role {
-            font-family: 'Assistant', sans-serif;
-            font-size: 0.85rem;
-            color: var(--bronze-accent);
-            font-weight: 600;
-            letter-spacing: 2px;
-            margin-bottom: 2px;
-        }
-
-        .person-name {
-            font-size: 2.85rem;
-            font-weight: 700;
-            color: var(--ink-primary);
-            margin-bottom: 2px;
-            line-height: 1.05;
-        }
-
-        .family-details {
-            font-family: 'Assistant', sans-serif;
-            font-size: 0.92rem;
-            color: var(--ink-secondary);
-            font-weight: 400;
-        }
-
-        /* סמל מרכזי אופקי וקומפקטי */
-        .center-emblem {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: center;
-            gap: 18px;
-            padding: 0 20px;
-            opacity: 0;
-            animation: zoomIn 0.9s ease forwards 0.65s;
-        }
-
-        .center-emblem::before,
-        .center-emblem::after {
-            content: '';
-            width: 48px;
-            height: 1px;
-            background: var(--hairline);
-        }
-
-        .rings-wrapper {
-            width: 76px;
-            height: 76px;
-            border-radius: 50%;
-            border: 1px solid var(--hairline);
-            background: radial-gradient(circle, rgba(198, 169, 114, 0.1) 0%, transparent 70%);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .rings-3d-spinner {
-            width: 60px;
-            height: 60px;
-            animation: gentleSpin3D 8s ease-in-out infinite;
-        }
-
-        .diamond-sparkle {
-            transform-origin: 70px 18px;
-            animation: sparkleTwinkle 2.5s infinite ease-in-out;
-        }
-
-        /* אזור תחתון בשורה אחת אופקית לחיסכון בגובה */
-        .footer-section {
-            opacity: 0;
-            animation: fadeInUp 0.8s ease forwards 0.85s;
-            display: flex;
-            flex-direction: row;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-            padding-top: 12px;
-            border-top: 1px solid var(--hairline);
-            gap: 20px;
-        }
-
-        .blessing-text {
-            font-size: 1.15rem;
-            color: var(--ink-secondary);
-            font-weight: 400;
-            text-align: right;
-            line-height: 1.3;
-        }
-
-        .buttons-row {
-            display: flex;
-            gap: 10px;
-            flex-shrink: 0;
-        }
-
-        .action-btn {
-            background: transparent;
-            color: var(--ink-primary);
-            border: 1px solid var(--bronze-accent);
-            padding: 7px 18px;
-            font-family: 'Assistant', sans-serif;
-            font-size: 0.88rem;
-            font-weight: 600;
-            letter-spacing: 0.4px;
-            border-radius: 2px;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .action-btn:hover {
-            background: var(--ink-primary);
-            color: var(--card-surface);
-            border-color: var(--ink-primary);
-            transform: translateY(-1px);
-        }
-
-        .action-btn:active {
-            transform: translateY(0);
-        }
-
-        .btn-wine {
-            background: var(--wine-deep);
-            color: #FFFDF9;
-            border-color: var(--wine-deep);
-        }
-
-        .btn-wine:hover {
-            background: var(--wine-hover);
-            border-color: var(--wine-hover);
-            color: #FFFDF9;
         }
 
         /* --- מערכת כוסות הקריסטל להשקת לחיים --- */
@@ -456,6 +531,7 @@
 
         @media (max-width: 720px) {
             .couple-container { flex-direction: column; gap: 8px; }
+            .person-box { width: 100%; }
             .main-title { font-size: 2.1rem; }
             .person-name { font-size: 2rem; }
             .buttons-row { flex-wrap: wrap; justify-content: center; }
@@ -522,23 +598,23 @@
             </radialGradient>
 
             <linearGradient id="luxury-gold" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#7A5C32" />
-                <stop offset="35%" stop-color="#B89758" />
-                <stop offset="55%" stop-color="#E5CFA0" />
-                <stop offset="80%" stop-color="#9A7B4F" />
-                <stop offset="100%" stop-color="#6E5129" />
+                <stop offset="0%" stop-color="#8A692C" />
+                <stop offset="35%" stop-color="#D4AF37" />
+                <stop offset="55%" stop-color="#FFF2B2" />
+                <stop offset="80%" stop-color="#B8923A" />
+                <stop offset="100%" stop-color="#7A5B21" />
             </linearGradient>
 
             <linearGradient id="inner-ring-gold" x1="100%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#D4B886" />
-                <stop offset="50%" stop-color="#8A6B3E" />
-                <stop offset="100%" stop-color="#57401E" />
+                <stop offset="0%" stop-color="#E6C97A" />
+                <stop offset="50%" stop-color="#9E7B34" />
+                <stop offset="100%" stop-color="#614819" />
             </linearGradient>
 
             <linearGradient id="diamond-grad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#FFFFFF" />
-                <stop offset="45%" stop-color="#E2E8F0" />
-                <stop offset="75%" stop-color="#CBD5E1" />
+                <stop offset="45%" stop-color="#E0F2FE" />
+                <stop offset="75%" stop-color="#BAE6FD" />
                 <stop offset="100%" stop-color="#FFFFFF" />
             </linearGradient>
 
@@ -593,14 +669,7 @@
     </div>
 
     <div class="engagement-card" id="card">
-        <div class="header-section">
-            <div class="sub-header">בשעה טובה ומוצלחת</div>
-            <div class="title-row">
-                <span class="line"></span>
-                <h1 class="main-title">מאורסים</h1>
-                <span class="line"></span>
-            </div>
-        </div>
+        <canvas id="card-smoke-canvas"></canvas>
 
         <div class="couple-container">
             <div class="person-box groom-box">
@@ -619,11 +688,11 @@
                         <path d="M 59 42 A 26 26 0 0 1 68 74" fill="none" stroke="url(#inner-ring-gold)" stroke-width="8.2" stroke-linecap="round" />
                         <path d="M 59 42 A 26 26 0 0 1 68 74" fill="none" stroke="url(#luxury-gold)" stroke-width="5.2" stroke-linecap="round" />
                         <path d="M 65 32 L 61 24 L 79 24 L 75 32 Z" fill="url(#luxury-gold)" />
-                        <polygon points="61,24 65,17 75,17 79,24 70,33" fill="url(#diamond-grad)" stroke="#9A7B4F" stroke-width="0.8" />
+                        <polygon points="61,24 65,17 75,17 79,24 70,33" fill="url(#diamond-grad)" stroke="#D4AF37" stroke-width="0.8" />
                         <polyline points="61,24 79,24" stroke="#94A3B8" stroke-width="0.6" fill="none"/>
                         <polyline points="65,17 67,24 70,33 73,24 75,17" stroke="#94A3B8" stroke-width="0.6" fill="none"/>
                         <g class="diamond-sparkle">
-                            <path d="M70 8 L71.2 15.8 L79 17 L71.2 18.2 L70 26 L68.8 18.2 L61 17 L68.8 15.8 Z" fill="#9A7B4F" />
+                            <path d="M70 8 L71.2 15.8 L79 17 L71.2 18.2 L70 26 L68.8 18.2 L61 17 L68.8 15.8 Z" fill="#FFF2B2" />
                         </g>
                     </svg>
                 </div>
@@ -644,6 +713,15 @@
                 <button class="action-btn" onclick="launchFireworksShow()">מופע זיקוקים</button>
             </div>
         </div>
+
+        <div class="header-section">
+            <div class="sub-header">בשעה טובה ומוצלחת</div>
+            <div class="title-row">
+                <span class="line"></span>
+                <h1 class="main-title">מאורסים</h1>
+                <span class="line"></span>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -652,21 +730,42 @@
         const bgCtx = bgCanvas.getContext('2d');
         const fxCanvas = document.getElementById('fx-canvas');
         const fxCtx = fxCanvas.getContext('2d');
+        const smokeCanvas = document.getElementById('card-smoke-canvas');
+        const smokeCtx = smokeCanvas.getContext('2d');
 
-        let width, height;
+        let width, height, cardWidth, cardHeight;
         function resizeCanvases() {
             width = bgCanvas.width = fxCanvas.width = window.innerWidth;
             height = bgCanvas.height = fxCanvas.height = window.innerHeight;
+            cardWidth = smokeCanvas.width = card.offsetWidth;
+            cardHeight = smokeCanvas.height = card.offsetHeight;
         }
         window.addEventListener('resize', resizeCanvases);
         resizeCanvases();
 
-        const luxuryPalettes = ['#9A7B4F', '#C6A972', '#6B1426', '#8A6B3E', '#D4B886', '#4A3B2C'];
+        /* מערכת עשן מתפתל ביוקרתיות ברקע החלונית */
+        const smokeWisps = [];
+        for (let i = 0; i < 24; i++) {
+            smokeWisps.push({
+                x: Math.random() * (cardWidth || 1200),
+                y: Math.random() * (cardHeight || 320),
+                radius: Math.random() * 110 + 70,
+                vx: (Math.random() - 0.5) * 0.45 + 0.15,
+                vy: -(Math.random() * 0.25 + 0.08),
+                phase: Math.random() * Math.PI * 2,
+                swirlSpeed: Math.random() * 0.015 + 0.008,
+                swirlAmp: Math.random() * 0.6 + 0.3,
+                alpha: Math.random() * 0.07 + 0.03,
+                tint: i % 3 === 0 ? 'rgba(212, 175, 55,' : (i % 2 === 0 ? 'rgba(148, 197, 255,' : 'rgba(226, 232, 240,')
+            });
+        }
+
+        const luxuryPalettes = ['#D4AF37', '#F3E5AB', '#6B1426', '#B8923A', '#E6C97A', '#7DD3FC'];
         const fireworkPalettes = [
-            ['#9A7B4F', '#C6A972', '#6B1426', '#7A5C32'],
-            ['#6B1426', '#9B1C31', '#BE253E', '#9A7B4F'],
-            ['#1E3A5F', '#3B6998', '#9A7B4F', '#5C534A'],
-            ['#2D5A27', '#4E8246', '#C6A972', '#7A5C32']
+            ['#D4AF37', '#F3E5AB', '#6B1426', '#9E7B34'],
+            ['#6B1426', '#9B1C31', '#BE253E', '#D4AF37'],
+            ['#38BDF8', '#7DD3FC', '#D4AF37', '#E2E8F0'],
+            ['#2D5A27', '#4E8246', '#F3E5AB', '#B8923A']
         ];
 
         const ambientParticles = [];
@@ -794,7 +893,7 @@
                     vx: Math.cos(angle) * speed,
                     vy: Math.sin(angle) * speed,
                     size: Math.random() * 4 + 2,
-                    color: i % 2 === 0 ? '#9A7B4F' : '#6B1426',
+                    color: i % 2 === 0 ? '#D4AF37' : '#6B1426',
                     alpha: 0.9,
                     rotation: Math.random() * Math.PI,
                     rotationSpeed: 0.15
@@ -914,6 +1013,37 @@
             bgCtx.clearRect(0, 0, width, height);
             fxCtx.clearRect(0, 0, width, height);
 
+            /* ציור העשן המתפתל בתוך החלונית */
+            if (card.offsetWidth !== cardWidth || card.offsetHeight !== cardHeight) {
+                cardWidth = smokeCanvas.width = card.offsetWidth;
+                cardHeight = smokeCanvas.height = card.offsetHeight;
+            }
+            smokeCtx.clearRect(0, 0, cardWidth, cardHeight);
+            smokeCtx.globalCompositeOperation = 'screen';
+
+            smokeWisps.forEach(w => {
+                w.phase += w.swirlSpeed;
+                w.x += w.vx + Math.sin(w.phase) * w.swirlAmp;
+                w.y += w.vy + Math.cos(w.phase * 0.7) * 0.25;
+
+                if (w.x - w.radius > cardWidth) w.x = -w.radius;
+                if (w.x + w.radius < 0) w.x = cardWidth + w.radius;
+                if (w.y + w.radius < 0) {
+                    w.y = cardHeight + w.radius;
+                    w.x = Math.random() * cardWidth;
+                }
+
+                const grad = smokeCtx.createRadialGradient(w.x, w.y, 0, w.x, w.y, w.radius);
+                grad.addColorStop(0, w.tint + w.alpha + ')');
+                grad.addColorStop(0.5, w.tint + (w.alpha * 0.45) + ')');
+                grad.addColorStop(1, w.tint + '0)');
+
+                smokeCtx.fillStyle = grad;
+                smokeCtx.beginPath();
+                smokeCtx.arc(w.x, w.y, w.radius, 0, Math.PI * 2);
+                smokeCtx.fill();
+            });
+
             ambientParticles.forEach(p => {
                 p.x += p.vx;
                 p.y += p.vy;
@@ -972,7 +1102,7 @@
                 fxCtx.globalAlpha = Math.max(0, ring.alpha);
                 fxCtx.beginPath();
                 fxCtx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
-                fxCtx.strokeStyle = '#9A7B4F';
+                fxCtx.strokeStyle = '#D4AF37';
                 fxCtx.lineWidth = ring.lineWidth;
                 fxCtx.stroke();
                 fxCtx.restore();
@@ -1060,7 +1190,7 @@
                     fxCtx.globalAlpha = (t / r.trail.length) * 0.7;
                     fxCtx.beginPath();
                     fxCtx.arc(pos.x, pos.y, 2.2, 0, Math.PI * 2);
-                    fxCtx.fillStyle = '#9A7B4F';
+                    fxCtx.fillStyle = '#D4AF37';
                     fxCtx.fill();
                 }
                 fxCtx.restore();
